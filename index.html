@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coming Soon</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100dvh;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 1rem 0.5rem;
+        }
+
+
+        /* glow orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .orb.c {
+            width: 500px;
+            height: 500px;
+            background: black;
+            top: -150px;
+            left: -150px;
+        }
+
+        .orb.v {
+            width: 400px;
+            height: 400px;
+            background: black;
+            bottom: -100px;
+            right: -100px;
+        }
+
+        /* terminal */
+        .terminal {
+            width: min(640px, 98vw);
+            background: black;
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .titlebar {
+            background: #111827;
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot.r {
+            background: #ff5f57;
+        }
+
+        .dot.y {
+            background: #febc2e;
+        }
+
+        .dot.g {
+            background: #28c840;
+        }
+
+        .titlebar-text {
+            font-size: 0.73rem;
+            color: white;
+            margin: 0 auto;
+            padding-right: 36px;
+        }
+
+        .body {
+            padding: 28px 28px 36px;
+            position: relative;
+        }
+
+        .body-placeholder {
+            visibility: hidden;
+        }
+
+        .body-typed {
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 28px 28px 36px;
+        }
+
+        .line {
+            line-height: 2;
+            white-space: pre;
+        }
+
+        .line .prompt {
+            color: grey;
+        }
+
+        .line .out {
+            color: grey;
+        }
+
+        .line .big {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+        }
+
+        .line .sub {
+            color: grey;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 8px;
+            height: 0.9em;
+            background: grey;
+            vertical-align: middle;
+            animation: blink 0.7s step-end infinite;
+            margin-left: 1px;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .body {
+                padding: 20px 16px 28px;
+            }
+
+            .line {
+                font-size: 0.78rem;
+            }
+
+            .line .big {
+                font-size: 1.1rem;
+                letter-spacing: 2px;
+            }
+        }
+
+        @media (min-width: 481px) and (max-width: 900px) {
+            .terminal {
+                width: 85vw;
+            }
+
+            .line {
+                font-size: 0.85rem;
+            }
+
+            .line .big {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="orb c"></div>
+    <div class="orb v"></div>
+
+    <div class="terminal">
+        <div class="titlebar">
+            <div class="dot r"></div>
+            <div class="dot y"></div>
+            <div class="dot g"></div>
+            <span class="titlebar-text">guest@server ~ zsh</span>
+        </div>
+        <div class="body">
+            <div class="body-placeholder" id="placeholder"></div>
+            <div class="body-typed" id="term-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const body = document.getElementById('term-body');
+
+        const lines = [
+            { text: '$ ssh guest@comingsoon.dev', type: 'prompt' },
+            { text: '', type: 'blank' },
+            { text: '  Connected.', type: 'out' },
+            { text: '  Fetching page status...', type: 'out' },
+            { text: '', type: 'blank' },
+            { text: '  COMING SOON', type: 'big' },
+            { text: '', type: 'blank' },
+            { text: '  Something awesome is being built.', type: 'out' },
+            { text: '  Stay tuned.', type: 'out' },
+            { text: '', type: 'blank' },
+            { text: '  $ _', type: 'prompt' },
+        ];
+
+        function typeLine(txt, type, cb) {
+            if (type === 'blank') {
+                body.appendChild(document.createElement('br'));
+                setTimeout(cb, 80);
+                return;
+            }
+
+            const span = document.createElement('span');
+            span.className = 'line';
+
+            const inner = document.createElement('span');
+            inner.className = type === 'big' ? 'big' : type === 'prompt' ? 'prompt' : 'out';
+            span.appendChild(inner);
+
+            const cur = document.createElement('span');
+            cur.className = 'cursor-blink';
+            span.appendChild(cur);
+            body.appendChild(span);
+
+            // last line — keep cursor, don't remove
+            const isLast = txt === '  $ _';
+
+            let i = 0;
+            function next() {
+                if (i < txt.length) {
+                    inner.textContent += txt[i++];
+                    setTimeout(next, type === 'big' ? 90 : 45);
+                } else {
+                    if (!isLast) cur.remove();
+                    setTimeout(cb, isLast ? 0 : 100);
+                }
+            }
+            next();
+        }
+
+        function run(idx) {
+            if (idx >= lines.length) return;
+            const { text, type } = lines[idx];
+            typeLine(text, type, () => run(idx + 1));
+        }
+
+        const placeholder = document.getElementById('placeholder');
+        lines.forEach(({ text, type }) => {
+            if (type === 'blank') {
+                placeholder.appendChild(document.createElement('br'));
+                return;
+            }
+            const span = document.createElement('span');
+            span.className = 'line';
+            const inner = document.createElement('span');
+            inner.className = type === 'big' ? 'big' : type === 'prompt' ? 'prompt' : 'out';
+            inner.textContent = text;
+            span.appendChild(inner);
+            placeholder.appendChild(span);
+        });
+
+        setTimeout(() => run(0), 500);
+    </script>
+</body>
+
+</html>
